@@ -51,6 +51,11 @@ mri_convert $ASEG_FILE $OUTPUT_DIR/${SUBJECT_ID}_space-T1_aseg.nii.gz
 # ============================================================
 echo "Step 2: Creating FreeSurfer WMH mask..."
 
+if [[ ! -f "$OUTPUT_DIR/${SUBJECT_ID}_space-T1_aseg.nii.gz" ]]; then
+    echo "Converting aseg.mgz to NIfTI..."
+    mri_convert $ASEG_FILE $OUTPUT_DIR/${SUBJECT_ID}_space-T1_aseg.nii.gz
+fi
+
 fslmaths $OUTPUT_DIR/${SUBJECT_ID}_space-T1_aseg.nii.gz \
          -thr 77 -uthr 77 \
          $OUTPUT_DIR/${SUBJECT_ID}_desc-freesurferwmh_mask.nii.gz
@@ -77,7 +82,7 @@ rm -f $OUTPUT_DIR/temp_wm_bin.nii.gz
 echo "Step 4: Applying Frangi vesselness filtering..."
 
 # QIT Frangi filter - optimized for dark signals (PVS appear hypointense on T1)
-$QIT_PATH FrangiVesselness \
+$QIT_PATH VolumeFilterFrangi \
     --input $T1_IMAGE \
     --output $OUTPUT_DIR/${SUBJECT_ID}_vesselnessmap.nii.gz \
     --dark 1 \
